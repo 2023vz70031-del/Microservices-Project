@@ -1,0 +1,23 @@
+FROM python:3.10-slim
+
+WORKDIR /app
+
+# Install supervisor
+RUN apt-get update && apt-get install -y supervisor && rm -rf /var/lib/apt/lists/*
+
+# Copy code for all 3 services
+COPY user-service /app/user-service
+COPY product-service /app/product-service
+COPY order-service /app/order-service
+
+# Install dependencies for all services
+RUN pip install --no-cache-dir -r /app/user-service/requirements.txt
+
+# Copy supervisor config
+COPY supervisord.conf /etc/supervisor/conf.d/supervisord.conf
+
+# Expose ports
+EXPOSE 8001 8002 8003
+
+# Run supervisor to manage all 3 background processes
+CMD ["/usr/bin/supervisord"]
